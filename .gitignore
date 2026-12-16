@@ -1,0 +1,9 @@
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+
+# The site is plain static files; ignored only in case local tooling is added later
+node_modules/

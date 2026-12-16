@@ -1,0 +1,128 @@
+:root {
+  --bg: #0b0e14;
+  --bg-accent: #11151f;
+  --card: #131826;
+  --card-border: #232a3d;
+  --text: #e6e9f0;
+  --text-dim: #9aa4b8;
+  --accent: #5eead4;
+  --accent-2: #a78bfa;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(167, 139, 250, 0.12), transparent 60%),
+    radial-gradient(1000px 500px at -10% 110%, rgba(94, 234, 212, 0.10), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 2rem 1.25rem 3rem;
+}
+
+header {
+  max-width: 1000px;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin: 0 0 0.5rem;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  color: var(--text-dim);
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.grid {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: linear-gradient(180deg, var(--card), var(--bg-accent));
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 1.25rem 1.25rem 1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.card h2 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin: 0 0 0.9rem;
+}
+
+.card.wide { grid-column: 1 / -1; }
+
+dl { margin: 0; }
+
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+}
+
+dl > div:last-child { border-bottom: none; }
+
+dt { color: var(--text-dim); font-size: 0.9rem; }
+
+dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  text-align: right;
+  word-break: break-word;
+}
+
+#user-agent {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  word-break: break-all;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+footer {
+  max-width: 1000px;
+  margin: 2rem auto 0;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+  margin-left: 0.5rem;
+}
+
+button:hover { border-color: var(--accent); }
