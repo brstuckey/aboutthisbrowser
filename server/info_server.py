@@ -6,7 +6,8 @@ A tiny, dependency-free HTTP endpoint (Python standard library only) that
 reports everything the *server* can observe about an incoming request:
 
   * every HTTP request header the server received
-  * the visitor's real IP address (honoring X-Real-IP / X-Forwarded-For)
+  * the visitor's real IP address (honoring CF-Connecting-IP / X-Real-IP /
+    X-Forwarded-For)
   * an enrichment block: IP classification + a whois lookup of the
     ISP / organization that holds that IP (cached per IP)
   * transport / connection details
@@ -26,6 +27,7 @@ import socket
 import subprocess
 import sys
 import time
+from collections import OrderedDict
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -33,12 +35,19 @@ LISTEN_HOST = "127.0.0.1"
 LISTEN_PORT = 8099
 
 # Headers a reverse proxy may add; reported separately for clarity.
+# CF-Connecting-IP is set by the Cloudflare edge (and forwarded by
+# cloudflared) and carries the real visitor IP when this site is exposed
+# through a Cloudflare tunnel.
 PROXY_HEADERS = (
+    "cf-connecting-ip",
     "x-real-ip",
     "x-forwarded-for",
     "x-forwarded-proto",
     "x-forwarded-host",
     "x-forwarded-port",
+    "cf-visitor",
+    "cf-ipcountry",
+    "cf-ray",
     "via",
 )
 
@@ -50,7 +59,15 @@ WHOIS_NET_KEYS = ("netrange", "cidr", "inetnum")
 WHOIS_ASN_KEYS = ("originas", "origin", "as number", "asn")
 WHOIS_TTL_SECONDS = 3600
 WHOIS_TIMEOUT_SECONDS = 8
-_WHOIS_CACHE = {}  # ip -> {"result": dict, "ts": float}
+WHOIS_CACHE_MAX = 512  # bound memory: evict least-recently-used entries
+_WHOIS_CACHE = OrderedDict()  # ip -> {"result": dict, "ts": float}
+
+
+def _whois_cache_put(ip, result, ts):
+    _WHOIS_CACHE[ip] = {"result": result, "ts": ts}
+    _WHOIS_CACHE.move_to_end(ip)
+    while len(_WHOIS_CACHE) > WHOIS_CACHE_MAX:
+        _WHOIS_CACHE.popitem(last=False)
 
 
 def classify_ip(ip):
@@ -74,6 +91,11 @@ def whois_enrich(ip):
         return cached["result"]
 
     result = {"ip": ip, "ip_type": classify_ip(ip)}
+    if result["ip_type"] == "invalid":
+        # Never hand a header-supplied string to the whois binary.
+        result["note"] = "not a valid IP address; whois skipped"
+        _whois_cache_put(ip, result, now)
+        return result
     try:
         proc = subprocess.run(
             ["whois", ip],
@@ -110,7 +132,7 @@ def whois_enrich(ip):
     except Exception as exc:
         result["note"] = "whois error: %s" % exc
 
-    _WHOIS_CACHE[ip] = {"result": result, "ts": now}
+    _whois_cache_put(ip, result, now)
     return result
 
 
@@ -124,8 +146,13 @@ class InfoHandler(BaseHTTPRequestHandler):
 
         direct_ip, direct_port = self.client_address[0], self.client_address[1]
 
-        # Real client IP: prefer explicit proxy headers, else the socket peer.
-        real_ip = lower.get("x-real-ip") or direct_ip
+        # Real client IP: prefer the Cloudflare edge header, then explicit
+        # proxy headers, else the socket peer.
+        real_ip = (
+            lower.get("cf-connecting-ip")
+            or lower.get("x-real-ip")
+            or direct_ip
+        )
         xff = lower.get("x-forwarded-for")
         scheme = lower.get("x-forwarded-proto") or "http"
 

@@ -1,8 +1,10 @@
 # About This Browser
 
-A small, dependency-free static web app that detects and displays information
-about the visitor's **browser, device, and environment** — entirely
-client-side. No backend, no build step, no network calls, no dependencies.
+A small, dependency-free web app that detects and displays information
+about the visitor's **browser, device, and environment** — client-side —
+plus a tiny server-side observer that reports everything the *server* can
+see about the request (headers, real client IP, whois enrichment of that
+IP).
 
 ## What it shows
 
@@ -12,12 +14,29 @@ client-side. No backend, no build step, no network calls, no dependencies.
 - **Locale & network** — language(s), time zone, UTC offset, online/offline
 - **Storage & privacy** — cookies, `localStorage`, `sessionStorage` availability
 - **User-Agent** — the raw UA string with a one-click copy button
+- **Server-side view** (`/api/info`) — request headers, real client IP
+  (honors `CF-Connecting-IP` / `X-Real-IP` / `X-Forwarded-For`), IP
+  classification and whois lookup of the visitor's ISP/organization,
+  transport details, and server metadata.
 
-Everything is read from browser APIs on the client. Nothing is sent to a server.
+Client-side values are read from browser APIs locally. The server-side
+view is fetched from this site's own backend (`/api/info`); nothing is
+sent to any third party.
+
+## Files
+
+| File          | Purpose                     |
+| ------------- | --------------------------- |
+| `index.html`  | Page structure              |
+| `style.css`   | Styling (dark theme)        |
+| `app.js`     | Detection logic (vanilla JS)|
+| `server/info_server.py` | Server-side observer endpoint (stdlib only, listens on 127.0.0.1:8099) |
+| `server/aboutthisbrowser-info.service` | systemd unit for the observer |
 
 ## Run locally
 
-Any static file server works:
+Any static file server works for the frontend (the server-side panel
+will report a fetch error without the backend):
 
 ```sh
 python3 -m http.server 8080
@@ -27,13 +46,19 @@ Then open <http://localhost:8080>.
 
 ## Deploy
 
-Static files only. Copy `index.html`, `style.css`, and `app.js` to any web
-server (nginx, Caddy, GitHub Pages, an object store, …). No build required.
+`deploy.sh` (run as root on the target host) installs nginx, the static
+files, and the observer backend + systemd unit, writes a hardened vhost
+(real-IP handling for the Cloudflare tunnel, security headers, rate
+limiting on `/api/info`), and restricts SSH/HTTP to the site LAN with
+ufw. Staging files are expected in `/home/stuckey/aboutthisbrowser-staging`.
 
-## Files
+The site is exposed to the internet through a **Cloudflare tunnel**: a
+cloudflared connector on a sibling host forwards to this host's nginx
+(`:80`), and Cloudflare's edge terminates TLS at
+<https://browser.entropybox.io>. nginx trusts the edge's
+`CF-Connecting-IP` header so visitors are attributed their real IP
+instead of the tunnel host's.
 
-| File          | Purpose                     |
-| ------------- | --------------------------- |
-| `index.html`  | Page structure              |
-| `style.css`   | Styling (dark theme)        |
-| `app.js`     | Detection logic (vanilla JS)|
+Note: high-entropy Client Hints (`getHighEntropyValues`) require a
+secure context, so they only populate when the site is reached over
+HTTPS (i.e. through the tunnel), not over plain-HTTP LAN access.
