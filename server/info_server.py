@@ -22,10 +22,7 @@ Listens on 127.0.0.1:8099 (not exposed directly; reached via nginx's
 
 import ipaddress
 import json
-import platform
-import socket
 import subprocess
-import sys
 import time
 from collections import OrderedDict
 from datetime import datetime, timezone
@@ -174,10 +171,10 @@ class InfoHandler(BaseHTTPRequestHandler):
             "proxy_added_headers": {k: lower[k] for k in PROXY_HEADERS if k in lower},
             "enrichment": whois_enrich(real_ip),
             "server": {
+                # Deliberately minimal: hostname, platform, and Python
+                # version used to be reported here but were removed — the
+                # site is public and that is free recon for attackers.
                 "software": self.server_version,
-                "python": sys.version.split()[0],
-                "platform": platform.platform(),
-                "hostname": socket.gethostname(),
             },
         }
 

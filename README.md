@@ -17,7 +17,9 @@ IP).
 - **Server-side view** (`/api/info`) — request headers, real client IP
   (honors `CF-Connecting-IP` / `X-Real-IP` / `X-Forwarded-For`), IP
   classification and whois lookup of the visitor's ISP/organization,
-  transport details, and server metadata.
+  and transport details. Server identity details (hostname, platform,
+  Python version) are deliberately *not* reported — the site is public
+  and they would be free recon.
 
 Client-side values are read from browser APIs locally. The server-side
 view is fetched from this site's own backend (`/api/info`); nothing is

@@ -689,9 +689,6 @@ function serverRows() {
     ["Generated at (UTC)", s.generated_at_utc],
     ["---", "Server"],
     ["Software", s.server.software],
-    ["Python", s.server.python],
-    ["Hostname", s.server.hostname],
-    ["Server platform", s.server.platform],
     ["---", "Request headers (" + Object.keys(s.headers).length + ")"],
   ];
   for (const [k, v] of Object.entries(s.headers)) rows.push([k, v]);
