@@ -29,7 +29,10 @@ const DATA = {
   page: {},
 };
 
-const openSections = new Set(["summary", "server"]);
+// All sections start expanded; the set tracks user toggles across re-renders.
+// (getSections is a hoisted function declaration and only builds row closures,
+// so it is safe to call here.)
+const openSections = new Set([...getSections().map((s) => s.id), "raw"]);
 
 /* ------------------------------ helpers ------------------------------ */
 
