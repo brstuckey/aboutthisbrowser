@@ -29,10 +29,20 @@ const DATA = {
   page: {},
 };
 
-// All sections start expanded; the set tracks user toggles across re-renders.
-// (getSections is a hoisted function declaration and only builds row closures,
-// so it is safe to call here.)
-const openSections = new Set([...getSections().map((s) => s.id), "raw"]);
+// Per-window UI state, preserved across re-renders (the async collectors
+// rebuild the page several times while data arrives). Every window starts
+// expanded; "closed" windows are hidden but restorable from the taskbar.
+const winState = new Map(); // id -> { open, hidden, maximized }
+
+const SECTION_ICONS = {
+  summary: "\u{1F4CB}", server: "\u{1F5A7}", browser: "\u{1F310}",
+  hints: "\u{1F9E9}", hardware: "\u{1F529}", os: "\u{1F4BB}",
+  display: "\u{1F5B5}", media: "\u{1F4FA}", locale: "\u{1F30D}",
+  network: "\u{1F4E1}", webrtc: "\u{1F4DE}", storage: "\u{1F4BE}",
+  permissions: "\u{1F511}", device: "\u{1F4F1}", webgl: "\u{1F3AE}",
+  canvas: "\u{1F3A8}", audio: "\u{1F50A}", page: "\u{1F4C4}",
+  raw: "\u{1F4DC}",
+};
 
 /* ------------------------------ helpers ------------------------------ */
 
@@ -765,23 +775,91 @@ function getSections() {
   ];
 }
 
-function buildSection(sec) {
-  const det = document.createElement("details");
-  det.className = "card section";
-  det.id = "sec-" + sec.id;
-  if (sec.open || openSections.has(sec.id)) det.open = true;
-  det.addEventListener("toggle", () => {
-    if (det.open) openSections.add(sec.id);
-    else openSections.delete(sec.id);
+/* ------------------------- window chrome ------------------------- */
+
+function windowState(id) {
+  let st = winState.get(id);
+  if (!st) {
+    st = { open: true, hidden: false, maximized: false };
+    winState.set(id, st);
+  }
+  return st;
+}
+
+function tbButton(glyph, label, handler) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "tb-btn";
+  b.textContent = glyph;
+  b.title = label;
+  b.setAttribute("aria-label", label);
+  b.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    handler();
   });
+  return b;
+}
+
+function buildTitlebar(id, title, actions) {
   const sum = document.createElement("summary");
-  sum.textContent = sec.title;
-  det.append(sum);
+  sum.className = "titlebar";
+  const icon = document.createElement("span");
+  icon.className = "title-icon";
+  icon.textContent = SECTION_ICONS[id] || "\u{1F5B4}";
+  icon.setAttribute("aria-hidden", "true");
+  const text = document.createElement("span");
+  text.className = "title-text";
+  text.textContent = title;
+  const btns = document.createElement("span");
+  btns.className = "title-buttons";
+  btns.append(
+    tbButton("_", "Minimize", actions.min),
+    tbButton("\u25A1", "Maximize", actions.max),
+    tbButton("\u00D7", "Close", actions.close)
+  );
+  sum.append(icon, text, btns);
+  return sum;
+}
+
+function windowActions(id, det) {
+  const st = windowState(id);
+  return {
+    min: () => {
+      det.open = false;
+    },
+    max: () => {
+      st.maximized = !st.maximized;
+      det.classList.toggle("maximized", st.maximized);
+    },
+    close: () => {
+      st.hidden = true;
+      det.classList.add("hidden");
+      syncTaskbar();
+    },
+  };
+}
+
+function buildSection(sec) {
+  const st = windowState(sec.id);
+  const det = document.createElement("details");
+  det.className = "win section";
+  det.id = "sec-" + sec.id;
+  det.open = st.open;
+  if (st.hidden) det.classList.add("hidden");
+  if (st.maximized) det.classList.add("maximized");
+  det.addEventListener("toggle", () => {
+    st.open = det.open;
+    syncTaskbar();
+  });
+  det.append(buildTitlebar(sec.id, sec.title, windowActions(sec.id, det)));
+  const body = document.createElement("div");
+  body.className = "win-body";
   if (sec.note) {
     const p = document.createElement("p");
     p.className = "note";
     p.textContent = sec.note;
-    det.append(p);
+    body.append(p);
   }
   const dl = document.createElement("dl");
   for (const row of sec.rows()) {
@@ -791,23 +869,34 @@ function buildSection(sec) {
       dl.append(buildRow(row[0], row[1]));
     }
   }
-  det.append(dl);
+  body.append(dl);
+  det.append(body);
   return det;
 }
 
 function buildRawSection() {
+  const st = windowState("raw");
   const det = document.createElement("details");
-  det.className = "card section raw";
+  det.className = "win section raw";
   det.id = "sec-raw";
-  if (openSections.has("raw")) det.open = true;
+  det.open = st.open;
+  if (st.hidden) det.classList.add("hidden");
+  if (st.maximized) det.classList.add("maximized");
   det.addEventListener("toggle", () => {
-    if (det.open) openSections.add("raw");
-    else openSections.delete("raw");
+    st.open = det.open;
+    syncTaskbar();
   });
-  const sum = document.createElement("summary");
-  sum.textContent = "Raw JSON \u2014 everything, machine-readable";
-  det.append(sum);
+  det.append(
+    buildTitlebar(
+      "raw",
+      "Raw JSON \u2014 everything, machine-readable",
+      windowActions("raw", det)
+    )
+  );
+  const body = document.createElement("div");
+  body.className = "win-body";
   const btn = document.createElement("button");
+  btn.type = "button";
   btn.className = "copy-btn";
   btn.textContent = "Copy JSON";
   btn.addEventListener("click", async () => {
@@ -822,11 +911,129 @@ function buildRawSection() {
       btn.textContent = original;
     }, 1500);
   });
-  det.append(btn);
   const pre = document.createElement("pre");
   pre.textContent = JSON.stringify(DATA, null, 2);
-  det.append(pre);
+  body.append(btn, pre);
+  det.append(body);
   return det;
+}
+
+/* ------------------------------ taskbar ------------------------------ */
+
+function allWindowIds() {
+  return [...getSections().map((s) => s.id), "raw"];
+}
+
+function setAllWindows(props) {
+  for (const id of allWindowIds()) {
+    const st = windowState(id);
+    Object.assign(st, props);
+    const det = document.getElementById("sec-" + id);
+    if (!det) continue;
+    if (props.open !== undefined) det.open = props.open;
+    if (props.hidden !== undefined) det.classList.toggle("hidden", props.hidden);
+  }
+  syncTaskbar();
+}
+
+function buildTaskbar() {
+  const bar = document.getElementById("taskbar");
+  if (!bar) return;
+  bar.textContent = "";
+
+  const titles = new Map(getSections().map((s) => [s.id, s.title]));
+  titles.set("raw", "Raw JSON \u2014 everything, machine-readable");
+
+  // Start button + menu
+  const start = document.createElement("button");
+  start.type = "button";
+  start.className = "start-btn";
+  const logo = document.createElement("span");
+  logo.className = "start-logo";
+  logo.setAttribute("aria-hidden", "true");
+  for (const c of ["logo-red", "logo-green", "logo-blue", "logo-yellow"]) {
+    const cell = document.createElement("span");
+    cell.className = c;
+    logo.append(cell);
+  }
+  const startText = document.createElement("span");
+  startText.textContent = "Start";
+  start.append(logo, startText);
+
+  const menu = document.createElement("div");
+  menu.className = "start-menu";
+  menu.hidden = true;
+  const menuItems = [
+    ["Expand all windows", () => setAllWindows({ open: true })],
+    ["Minimize all windows", () => setAllWindows({ open: false })],
+    ["Restore all windows", () => setAllWindows({ hidden: false })],
+  ];
+  for (const [label, action] of menuItems) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.textContent = label;
+    item.addEventListener("click", () => {
+      action();
+      menu.hidden = true;
+    });
+    menu.append(item);
+  }
+  start.addEventListener("click", (e) => {
+    e.stopPropagation();
+    menu.hidden = !menu.hidden;
+  });
+  if (!buildTaskbar._docListener) {
+    buildTaskbar._docListener = true;
+    document.addEventListener("click", () => {
+      const m = document.querySelector(".start-menu");
+      if (m) m.hidden = true;
+    });
+  }
+
+  const sep = document.createElement("span");
+  sep.className = "taskbar-sep";
+  sep.setAttribute("aria-hidden", "true");
+  bar.append(start, menu, sep);
+
+  // One taskbar button per window
+  for (const id of allWindowIds()) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "task-btn";
+    b.dataset.win = id;
+    const icon = document.createElement("span");
+    icon.className = "task-icon";
+    icon.textContent = SECTION_ICONS[id] || "\u{1F5B4}";
+    icon.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.className = "task-label";
+    label.textContent = titles.get(id) || id;
+    b.append(icon, label);
+    b.addEventListener("click", () => {
+      const st = windowState(id);
+      const det = document.getElementById("sec-" + id);
+      if (!det) return;
+      if (st.hidden) {
+        st.hidden = false;
+        det.classList.remove("hidden");
+      } else {
+        det.open = !det.open; // fires the toggle listener -> syncTaskbar
+      }
+      syncTaskbar();
+    });
+    bar.append(b);
+  }
+  syncTaskbar();
+}
+
+function syncTaskbar() {
+  const bar = document.getElementById("taskbar");
+  if (!bar) return;
+  for (const b of bar.querySelectorAll(".task-btn")) {
+    const st = winState.get(b.dataset.win) || { open: true, hidden: false };
+    b.classList.toggle("active", !st.hidden && st.open);
+    b.classList.toggle("closed", st.hidden);
+  }
 }
 
 function render() {
@@ -837,6 +1044,7 @@ function render() {
   for (const sec of getSections()) app.append(buildSection(sec));
   app.append(buildRawSection());
   app.setAttribute("aria-busy", "false");
+  buildTaskbar();
   window.scrollTo(0, scrollY);
 }
 

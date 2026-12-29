@@ -28,7 +28,7 @@ sent to any third party.
 | File          | Purpose                     |
 | ------------- | --------------------------- |
 | `index.html`  | Page structure              |
-| `style.css`   | Styling (dark theme)        |
+| `style.css`   | Styling (Windows 95 theme)  |
 | `app.js`     | Detection logic (vanilla JS)|
 | `server/info_server.py` | Server-side observer endpoint (stdlib only, listens on 127.0.0.1:8099) |
 | `server/aboutthisbrowser-info.service` | systemd unit for the observer |

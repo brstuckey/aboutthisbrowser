@@ -1,150 +1,372 @@
+/* ============================================================
+   About This Browser — Windows 95 theme
+   Each section is rendered as its own application window on a
+   teal desktop, with a taskbar pinned to the bottom.
+   ============================================================ */
+
 :root {
-  --bg: #0b0e14;
-  --bg-accent: #11151f;
-  --card: #131826;
-  --card-border: #232a3d;
-  --text: #e6e9f0;
-  --text-dim: #9aa4b8;
-  --accent: #5eead4;
-  --accent-2: #a78bfa;
-  --warn: #fbbf24;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --face: #c0c0c0;
+  --highlight: #ffffff;
+  --light: #dfdfdf;
+  --shadow: #808080;
+  --dark: #0a0a0a;
+  --title-a: #000080;
+  --title-b: #1084d0;
+  --desktop: #008080;
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
+
+html { height: 100%; }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(167, 139, 250, 0.12), transparent 60%),
-    radial-gradient(1000px 500px at -10% 110%, rgba(94, 234, 212, 0.10), transparent 60%),
-    var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  line-height: 1.5;
-  min-height: 100vh;
-  padding: 2rem 1.25rem 3rem;
+  margin: 0;
+  min-height: 100%;
+  background: var(--desktop);
+  color: #000;
+  font-family: "MS Sans Serif", "Pixelated MS Sans Serif", Tahoma, "Segoe UI", sans-serif;
+  font-size: 13px;
+  cursor: default; /* Windows 95 had no pointer cursor */
 }
 
-header { max-width: 1000px; margin: 0 auto 1.5rem; text-align: center; }
+::selection { background: var(--title-a); color: #fff; }
 
-h1 {
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  margin: 0 0 0.5rem;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  letter-spacing: -0.02em;
+/* ------------------------------- header ------------------------------- */
+
+header { padding: 12px 12px 4px; }
+
+header h1 {
+  display: inline-block;
+  margin: 0;
+  padding: 5px 16px;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  color: #fff;
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+  border: 2px solid;
+  border-color: var(--light) var(--dark) var(--dark) var(--light);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-.tagline { color: var(--text-dim); margin: 0; font-size: 1.05rem; }
-
-#app { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.9rem; }
-
-.card {
-  background: linear-gradient(180deg, var(--card), var(--bg-accent));
-  border: 1px solid var(--card-border);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  overflow: hidden;
+header .tagline {
+  margin: 8px 2px 0;
+  color: #d9f2f2;
+  font-size: 12px;
 }
 
-.section > summary {
-  cursor: pointer;
+/* ------------------------------- desktop ------------------------------ */
+
+#app {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 14px;
+  align-items: start;
+  padding: 10px 12px 20px;
+}
+
+/* -------------------------------- windows ----------------------------- */
+
+.win {
+  background: var(--face);
+  padding: 3px;
+  box-shadow:
+    inset 1px 1px 0 var(--highlight),
+    inset -1px -1px 0 var(--dark),
+    inset 2px 2px 0 var(--light),
+    inset -2px -2px 0 var(--shadow);
+}
+
+.win.hidden { display: none; }
+.win.maximized { grid-column: 1 / -1; }
+
+/* title bar (the <summary> of each window) */
+
+.titlebar {
   list-style: none;
-  padding: 0.9rem 1.25rem;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-  font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 6px;
+  padding: 3px 3px 3px 5px;
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
   user-select: none;
+  -webkit-user-select: none;
 }
-.section > summary::-webkit-details-marker { display: none; }
-.section > summary::before {
-  content: "\25B8";
-  display: inline-block;
-  transition: transform 0.15s ease;
-  color: var(--text-dim);
-}
-.section[open] > summary::before { transform: rotate(90deg); }
 
-.note {
+.titlebar::-webkit-details-marker { display: none; }
+
+.title-icon { font-size: 13px; line-height: 1; }
+
+.title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title-buttons {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+
+.tb-btn {
+  width: 18px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   margin: 0;
-  padding: 0 1.25rem 0.75rem;
-  color: var(--text-dim);
-  font-size: 0.85rem;
+  font: bold 11px/1 "MS Sans Serif", Tahoma, sans-serif;
+  color: #000;
+  background: var(--face);
+  border: 1px solid;
+  border-color: var(--highlight) var(--shadow) var(--shadow) var(--highlight);
+  cursor: default;
 }
 
-dl { margin: 0; padding: 0 1.25rem 1rem; }
+.tb-btn:active {
+  border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+}
+
+/* window body */
+
+.win-body { padding: 5px; }
+
+.win-body .note { margin: 0 0 6px; font-size: 12px; }
+
+.win-body dl {
+  margin: 0;
+  padding: 4px;
+  background: #fff;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 2px solid;
+  border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+}
 
 .row {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.3rem 0;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+  gap: 8px;
+  padding: 2px 3px;
 }
-.row:last-child { border-bottom: none; }
 
-dt { color: var(--text-dim); font-size: 0.88rem; flex: 0 0 auto; max-width: 45%; }
+.row + .row { border-top: 1px dotted #b0b0b0; }
 
-dd {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  text-align: right;
-  word-break: break-word;
+.row dt {
+  flex: 0 0 42%;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.row dd {
   flex: 1 1 auto;
-  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .row-heading {
-  margin: 0.9rem 0 0.3rem;
-  padding: 0.25rem 0.6rem;
-  background: rgba(94, 234, 212, 0.08);
-  border-left: 3px solid var(--accent);
-  border-radius: 4px;
-  color: var(--accent);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
+  margin: 7px 0 2px;
+  font-weight: bold;
+  color: var(--title-a);
 }
 
-.raw pre {
-  margin: 0;
-  padding: 1rem 1.25rem;
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  overflow-x: auto;
-  white-space: pre;
-  border-top: 1px solid var(--card-border);
+.row-heading:first-child { margin-top: 0; }
+
+.win pre {
+  margin: 6px 0 0;
+  padding: 6px;
+  background: #fff;
+  max-height: 340px;
+  overflow: auto;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 2px solid;
+  border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+}
+
+/* ------------------------------- buttons ------------------------------ */
+
+button:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
 }
 
 .copy-btn {
+  padding: 4px 14px;
   font: inherit;
-  font-size: 0.8rem;
-  color: var(--text);
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  padding: 0.3rem 0.8rem;
-  cursor: pointer;
-  margin: 0 1.25rem 0.75rem;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--highlight) var(--dark) var(--dark) var(--highlight);
+  cursor: default;
 }
-.copy-btn:hover { border-color: var(--accent); }
 
-footer {
-  max-width: 1000px;
-  margin: 1.5rem auto 0;
-  text-align: center;
-  color: var(--text-dim);
-  font-size: 0.85rem;
+.copy-btn:active {
+  border-color: var(--dark) var(--highlight) var(--highlight) var(--dark);
+}
+
+/* ------------------------------- taskbar ------------------------------ */
+
+.taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 42px;
+  padding: 4px 6px;
+  background: var(--face);
+  border-top: 2px solid var(--light);
+  box-shadow: inset 0 2px 0 var(--highlight);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.taskbar-sep {
+  flex: none;
+  width: 2px;
+  height: 28px;
+  margin: 0 3px;
+  border-left: 1px solid var(--shadow);
+  border-right: 1px solid var(--highlight);
+}
+
+.start-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  font: inherit;
+  font-weight: bold;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--highlight) var(--dark) var(--dark) var(--highlight);
+  cursor: default;
+}
+
+.start-btn:active {
+  border-color: var(--dark) var(--highlight) var(--highlight) var(--dark);
+}
+
+.start-logo {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: 1px;
+  padding: 1px;
+  background: #000;
+}
+
+.logo-red { background: #ff0000; }
+.logo-green { background: #00a200; }
+.logo-blue { background: #0000ff; }
+.logo-yellow { background: #ffff00; }
+
+.start-menu {
+  position: fixed;
+  left: 6px;
+  bottom: 46px;
+  z-index: 101;
+  min-width: 200px;
+  padding: 3px;
+  background: var(--face);
+  box-shadow:
+    inset 1px 1px 0 var(--highlight),
+    inset -1px -1px 0 var(--dark),
+    inset 2px 2px 0 var(--light),
+    inset -2px -2px 0 var(--shadow);
+}
+
+.start-menu[hidden] { display: none; }
+
+.start-menu button {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: default;
+}
+
+.start-menu button:hover {
+  background: var(--title-a);
+  color: #fff;
+}
+
+.task-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 190px;
+  padding: 3px 9px;
+  font: inherit;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--highlight) var(--dark) var(--dark) var(--highlight);
+  cursor: default;
+}
+
+.task-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* sunken + bold while the window is open (like a pressed taskbar button) */
+.task-btn.active {
+  border-color: var(--dark) var(--highlight) var(--highlight) var(--dark);
+  font-weight: bold;
+}
+
+/* ------------------------------- footer ------------------------------- */
+
+footer { padding: 0 14px 56px; }
+
+footer p {
+  margin: 0;
+  color: #d9f2f2;
+  font-size: 12px;
+}
+
+/* ---------------------------- scrollbars ------------------------------ */
+
+::-webkit-scrollbar { width: 16px; height: 16px; }
+
+::-webkit-scrollbar-track { background: var(--light); }
+
+::-webkit-scrollbar-thumb {
+  background: var(--face);
+  box-shadow:
+    inset 1px 1px 0 var(--highlight),
+    inset -1px -1px 0 var(--shadow);
+}
+
+::-webkit-scrollbar-button {
+  display: block;
+  height: 16px;
+  background: var(--face);
+  box-shadow:
+    inset 1px 1px 0 var(--highlight),
+    inset -1px -1px 0 var(--shadow);
+}
+
+::-webkit-scrollbar-corner { background: var(--light); }
+
+/* ---------------------------- small screens --------------------------- */
+
+@media (max-width: 420px) {
+  #app { grid-template-columns: 1fr; }
+  .row dt { flex-basis: 45%; }
 }
