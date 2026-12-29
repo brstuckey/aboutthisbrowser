@@ -56,12 +56,12 @@ header .tagline {
 
 /* ------------------------------- desktop ------------------------------ */
 
+/* Masonry-style flow: windows stack top-to-bottom in as many columns as
+   fit, so no row ever misaligns and little background shows through. */
 #app {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 14px;
-  align-items: start;
-  padding: 10px 12px 20px;
+  columns: 380px;
+  column-gap: 12px;
+  padding: 10px 12px 16px;
 }
 
 /* -------------------------------- windows ----------------------------- */
@@ -69,6 +69,9 @@ header .tagline {
 .win {
   background: var(--face);
   padding: 3px;
+  margin-bottom: 12px;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
   box-shadow:
     inset 1px 1px 0 var(--highlight),
     inset -1px -1px 0 var(--dark),
@@ -77,7 +80,7 @@ header .tagline {
 }
 
 .win.hidden { display: none; }
-.win.maximized { grid-column: 1 / -1; }
+.win.maximized { column-span: all; }
 
 /* title bar (the <summary> of each window) */
 
@@ -342,31 +345,77 @@ footer p {
 
 /* ---------------------------- scrollbars ------------------------------ */
 
-::-webkit-scrollbar { width: 16px; height: 16px; }
+/* Chrome / Edge / Safari: fully themed Win95 scrollbars. */
 
-::-webkit-scrollbar-track { background: var(--light); }
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+/* dithered trough, like the real thing */
+::-webkit-scrollbar-track {
+  background-color: #ffffff;
+  background-image: conic-gradient(
+    #c0c0c0 0deg 90deg,
+    #ffffff 90deg 180deg,
+    #c0c0c0 180deg 270deg,
+    #ffffff 270deg 360deg
+  );
+  background-size: 4px 4px;
+}
 
 ::-webkit-scrollbar-thumb {
-  background: var(--face);
+  background-color: #c0c0c0;
   box-shadow:
-    inset 1px 1px 0 var(--highlight),
-    inset -1px -1px 0 var(--shadow);
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #0a0a0a,
+    inset 2px 2px 0 #dfdfdf,
+    inset -2px -2px 0 #808080;
 }
 
 ::-webkit-scrollbar-button {
   display: block;
   height: 16px;
-  background: var(--face);
+  background-color: #c0c0c0;
+  background-repeat: no-repeat;
+  background-position: center;
   box-shadow:
-    inset 1px 1px 0 var(--highlight),
-    inset -1px -1px 0 var(--shadow);
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #808080;
 }
 
-::-webkit-scrollbar-corner { background: var(--light); }
+::-webkit-scrollbar-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 4L3.5 0L7 4Z' fill='%23000'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0L3.5 4L7 0Z' fill='%23000'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:horizontal:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M4 0L0 3.5L4 7Z' fill='%23000'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-button:horizontal:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0L4 3.5L0 7Z' fill='%23000'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-corner {
+  background: #c0c0c0;
+}
+
+/* Firefox: CSS can't draw beveled scrollbars there, but the standard
+   scrollbar-color property at least themes them Win95-gray.
+   (-moz-appearance is Firefox-only, so Chrome / Edge / Safari keep the
+   themed scrollbars above.) */
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-color: #c0c0c0 #dfdfdf;
+  }
+}
 
 /* ---------------------------- small screens --------------------------- */
 
 @media (max-width: 420px) {
-  #app { grid-template-columns: 1fr; }
   .row dt { flex-basis: 45%; }
 }
