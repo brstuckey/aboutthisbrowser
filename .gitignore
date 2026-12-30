@@ -5,6 +5,8 @@ Thumbs.db
 *.swp
 *.swo
 
-# The site is plain static files; ignored only in case local tooling is added later
-node_modules/__pycache__/
+# Python bytecode (the site is plain static files; ignored only in case
+# local tooling is added later)
+node_modules/
+__pycache__/
 *.pyc

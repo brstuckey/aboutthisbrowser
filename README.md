@@ -34,6 +34,8 @@ sent to any third party.
 | `app.js`     | Detection logic (vanilla JS)|
 | `server/info_server.py` | Server-side observer endpoint (stdlib only, listens on 127.0.0.1:8099) |
 | `server/aboutthisbrowser-info.service` | systemd unit for the observer |
+| `deploy.sh`   | Idempotent nginx + backend + firewall deployment |
+| `LICENSE`     | MIT license                 |
 
 ## Run locally
 
@@ -52,7 +54,10 @@ Then open <http://localhost:8080>.
 files, and the observer backend + systemd unit, writes a hardened vhost
 (real-IP handling for the Cloudflare tunnel, security headers, rate
 limiting on `/api/info`), and restricts SSH/HTTP to the site LAN with
-ufw. Staging files are expected in `/home/stuckey/aboutthisbrowser-staging`.
+ufw. Staged files are read from a staging directory (default
+`/home/stuckey/aboutthisbrowser-staging`, override with `ATB_STAGING`);
+the LAN allowed through the firewall is set with `ATB_LAN` (default
+`10.1.0.0/16`).
 
 The site is exposed to the internet through a **Cloudflare tunnel**: a
 cloudflared connector on a sibling host forwards to this host's nginx
