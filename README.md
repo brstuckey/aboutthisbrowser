@@ -37,7 +37,7 @@ sent to any third party.
 | `server/info_server.py` | Server-side observer endpoint (stdlib only, listens on 127.0.0.1:8099) |
 | `server/aboutthisbrowser-info.service` | systemd unit for the observer |
 | `deploy.sh`   | Idempotent nginx + backend + firewall deployment |
-| `LICENSE`     | MIT license                 |
+| `LICENSE`     | GNU GPL v3 license          |
 
 ## Run locally
 
@@ -71,3 +71,10 @@ instead of the tunnel host's.
 Note: high-entropy Client Hints (`getHighEntropyValues`) require a
 secure context, so they only populate when the site is reached over
 HTTPS (i.e. through the tunnel), not over plain-HTTP LAN access.
+
+## License
+
+This project is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. See the [LICENSE](LICENSE) file for details.
