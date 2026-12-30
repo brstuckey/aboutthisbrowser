@@ -6,6 +6,8 @@ plus a tiny server-side observer that reports everything the *server* can
 see about the request (headers, real client IP, whois enrichment of that
 IP).
 
+![About This Browser — the site rendered as Windows 95 application windows on a teal desktop](screenshot.png)
+
 ## What it shows
 
 - **Browser** — name & version (via Client Hints when available, User-Agent otherwise), plus the rendering engine
