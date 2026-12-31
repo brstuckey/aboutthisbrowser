@@ -6,7 +6,7 @@ plus a tiny server-side observer that reports everything the *server* can
 see about the request (headers, real client IP, whois enrichment of that
 IP).
 
-![About This Browser — the site rendered as Windows 95 application windows on a teal desktop](screenshot.png)
+![About This Browser — the site rendered as Windows 95 application windows on a teal desktop](aboutthisbrowser.jpeg)
 
 ## What it shows
 
