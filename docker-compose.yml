@@ -1,0 +1,13 @@
+# About This Browser — one command: docker compose up -d --build
+services:
+  aboutthisbrowser:
+    build: .
+    image: aboutthisbrowser
+    ports:
+      - "${ATB_PORT:-8080}:80"
+    environment:
+      # Space-separated networks whose CF-Connecting-IP header nginx
+      # should honor (typically the network your Cloudflare tunnel
+      # connector is on). Defaults: loopback + Docker's private ranges.
+      ATB_REALIP_FROM: ${ATB_REALIP_FROM:-127.0.0.1 172.16.0.0/12}
+    restart: unless-stopped

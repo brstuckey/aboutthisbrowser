@@ -37,6 +37,10 @@ sent to any third party.
 | `server/info_server.py` | Server-side observer endpoint (stdlib only, listens on 127.0.0.1:8099) |
 | `server/aboutthisbrowser-info.service` | systemd unit for the observer |
 | `deploy.sh`   | Idempotent nginx + backend + firewall deployment |
+| `Dockerfile`  | Container image (nginx + backend in one) |
+| `docker-compose.yml` | One-command container deployment |
+| `docker/`     | Container nginx config, headers snippet, entrypoint |
+| `Deploying About This Browser.md` | Full deployment guide |
 | `LICENSE`     | GNU GPL v3 license          |
 
 ## Run locally
@@ -51,6 +55,16 @@ python3 -m http.server 8080
 Then open <http://localhost:8080>.
 
 ## Deploy
+
+**Docker (recommended):**
+
+```sh
+docker compose up -d --build
+```
+
+Then open <http://localhost:8080>. Full instructions — including bare
+metal via `deploy.sh` and Cloudflare tunnel setups — in
+[Deploying About This Browser](<Deploying%20About%20This%20Browser.md>).
 
 `deploy.sh` (run as root on the target host) installs nginx, the static
 files, and the observer backend + systemd unit, writes a hardened vhost
